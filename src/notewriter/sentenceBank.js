@@ -133,9 +133,9 @@ export const SENTENCE_GROUPS = [
     listPrefix: '',
     options: [
       { id: 'bis-3mnd', label: 'Zoledronsyre hver 3. måned i 2 år',
-        core: 'zoledronsyre 4 mg intravenøst hver 3. måned i 2 år', source: 'prosedyre' },
+        core: 'zoledronsyre 4 mg intravenøst hver 3. måned i 2 år', source: 'regelmotor' },
       { id: 'bis-6mnd', label: 'Zoledronsyre hver 6. måned i 5 år',
-        core: 'zoledronsyre 4 mg intravenøst hver 6. måned i 5 år', source: 'prosedyre' },
+        core: 'zoledronsyre 4 mg intravenøst hver 6. måned i 5 år', source: 'regelmotor' },
       { id: 'bis-postmeno', label: 'Ved postmenopausal status',
         core: 'zoledronsyre ved postmenopausal status, naturlig eller indusert', source: 'regelmotor' },
       { id: 'bis-ingen', label: 'Ingen bisfosfonat',

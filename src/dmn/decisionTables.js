@@ -483,9 +483,20 @@ export const ZOMETA_TABLE = {
   id: 'zometa-eligibility',
   name: 'Zoledronsyre (bisfosfonat)',
   hitPolicy: 'FIRST',
-  version: '1.0.0',
-  lastUpdated: '2026-03-08',
-  changeLog: [],
+  version: '1.1.0',
+  lastUpdated: '2026-12-12',
+  changeLog: [
+    {
+      version: '1.1.0',
+      date: '2026-12-12',
+      change:
+        'Rettet dosering. Reglene anga «4mg iv q6m × 6 (3 år)» — hver 6. måned i 3 år. ' +
+        'Det er ingen av de to doseringene i handlingsprogrammet, som angir 4 mg hver 3. ' +
+        'måned i 2 år eller hver 6. måned i 5 år (se sharedRegimens i ' +
+        'src/tablelookup/guidelineTables.js). Begge gjengis nå, sidestilt og uten ' +
+        'rangering. Avviket nådde helt ut i generert journaltekst via treatmentBuilder.',
+    },
+  ],
 
   guidelineSource: {
     ...NBCG_17_12_24,
@@ -508,9 +519,9 @@ export const ZOMETA_TABLE = {
 
   rules: [
     { id: 'Z0', conditions: { hasSystemicTherapy: false }, outputs: { eligible: false, regimen: '-', rationale: 'Ingen systemisk behandling — zoledronsyre ikke indisert' } },
-    { id: 'Z1', conditions: { hasSystemicTherapy: true, menopausalStatus: 'post' }, outputs: { eligible: true, regimen: 'Zoledronsyre 4mg iv q6m × 6 (3 år)', rationale: 'Postmenopausal med systemisk behandling: ABCSG-12/AZURE — reduserer fjernresidiv' } },
-    { id: 'Z2', conditions: { hasSystemicTherapy: true, menopausalStatus: ['pre', 'peri'], hasOFS: true }, outputs: { eligible: true, regimen: 'Zoledronsyre 4mg iv q6m × 6 (3 år)', rationale: 'Premenopausal med OFS: Samme indikasjon som postmenopausale' } },
-    { id: 'Z3', conditions: { hasSystemicTherapy: true, age: { gte: 55 } }, outputs: { eligible: true, regimen: 'Zoledronsyre 4mg iv q6m × 6 (3 år)', rationale: 'Alder ≥55 med systemisk behandling' } },
+    { id: 'Z1', conditions: { hasSystemicTherapy: true, menopausalStatus: 'post' }, outputs: { eligible: true, regimen: 'Zoledronsyre 4 mg iv hver 3. måned i 2 år, eller hver 6. måned i 5 år', rationale: 'Postmenopausal med systemisk behandling: ABCSG-12/AZURE — reduserer fjernresidiv' } },
+    { id: 'Z2', conditions: { hasSystemicTherapy: true, menopausalStatus: ['pre', 'peri'], hasOFS: true }, outputs: { eligible: true, regimen: 'Zoledronsyre 4 mg iv hver 3. måned i 2 år, eller hver 6. måned i 5 år', rationale: 'Premenopausal med OFS: Samme indikasjon som postmenopausale' } },
+    { id: 'Z3', conditions: { hasSystemicTherapy: true, age: { gte: 55 } }, outputs: { eligible: true, regimen: 'Zoledronsyre 4 mg iv hver 3. måned i 2 år, eller hver 6. måned i 5 år', rationale: 'Alder ≥55 med systemisk behandling' } },
     { id: 'Z4', conditions: { hasSystemicTherapy: true }, outputs: { eligible: false, regimen: '-', rationale: 'Premenopausal uten OFS, alder <55: Zoledronsyre ikke indisert' } },
   ],
 };

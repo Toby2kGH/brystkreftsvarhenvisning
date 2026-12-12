@@ -591,3 +591,107 @@ describe('Meta: All tables tested', () => {
     }
   });
 });
+
+// ================================================================
+//  Zoledronsyre — doseringen må holde seg til handlingsprogrammet
+//
+//  Bakgrunn: reglene anga lenge «4mg iv q6m × 6 (3 år)», altså hver 6. måned
+//  i 3 år. Det er ingen av de to doseringene i handlingsprogrammet, og ingen
+//  test så på strengen, så avviket fikk stå og nådde ut i generert
+//  journaltekst. Disse testene lukker det hullet.
+// ================================================================
+
+import { readFileSync } from 'node:fs';
+
+describe('ZOMETA / dosering låst mot kilden', () => {
+  const regimens = ZOMETA_TABLE.rules
+    .filter((r) => r.outputs.eligible === true)
+    .map((r) => r.outputs.regimen);
+
+  it('alle indiserte regler gir samme regime', () => {
+    expect(regimens).toHaveLength(3);
+    expect(new Set(regimens).size).toBe(1);
+  });
+
+  it('nevner begge doseringene fra handlingsprogrammet', () => {
+    for (const regimen of regimens) {
+      expect(regimen).toContain('hver 3. måned i 2 år');
+      expect(regimen).toContain('hver 6. måned i 5 år');
+    }
+  });
+
+  it('det gamle, uhjemlede regimet kan ikke komme tilbake', () => {
+    for (const regimen of regimens) {
+      expect(regimen).not.toContain('q6m');
+      expect(regimen).not.toContain('× 6');
+      expect(regimen).not.toContain('(3 år)');
+    }
+  });
+
+  it('rangerer ikke de to doseringene', () => {
+    for (const regimen of regimens) {
+      expect(regimen.toLowerCase()).not.toMatch(/primær|sekundær|1\. valg|førstevalg/);
+    }
+  });
+});
+
+describe('ZOMETA / krysskontroll mot den ordrette NBCG-teksten', () => {
+  // Leser den andre digitaliseringen som tekst, så de to ikke kan drive fra
+  // hverandre uten at noen får beskjed.
+  const verbatim = readFileSync(
+    new URL('../src/tablelookup/guidelineTables.js', import.meta.url),
+    'utf8',
+  );
+
+  it('den ordrette teksten inneholder fortsatt begge doseringene', () => {
+    expect(verbatim).toContain('hver 3. måned i 2 år');
+    expect(verbatim).toContain('hver 6. måned i 5 år');
+  });
+
+  it('beslutningstabellen sier det samme som den ordrette teksten', () => {
+    const regimen = ZOMETA_TABLE.rules.find((r) => r.id === 'Z1').outputs.regimen;
+    for (const interval of ['hver 3. måned i 2 år', 'hver 6. måned i 5 år']) {
+      expect(verbatim).toContain(interval);
+      expect(regimen).toContain(interval);
+    }
+  });
+
+  it('ingen node i beslutningstreet oppgir en dose som motsier tabellen', () => {
+    // Treet har sin egen kopi av teksten (description per node). Da feilen ble
+    // rettet i tabellen, sto den fortsatt i treet — denne fanger det neste gang.
+    //
+    // En node kan godt nøye seg med en kort etikett («Zoledronsyre indisert»).
+    // Men i det øyeblikket den oppgir en dosering, må den være tabellens egen.
+    const tree = readFileSync(
+      new URL('../src/components/InteractiveDecisionTree.jsx', import.meta.url),
+      'utf8',
+    );
+    const nodes = tree.match(/tableRef: 'zometa'[^}]*}/g) || [];
+    expect(nodes.length).toBeGreaterThan(0);
+
+    let dosesChecked = 0;
+    for (const node of nodes) {
+      const described = node.match(/description: '([^']*)'/);
+      const ruleId = node.match(/ruleFilter: '([^']*)'/);
+      if (!described || !ruleId) continue;
+      const text = described[1];
+      if (!/\bmg\b|måned/.test(text)) continue; // kort etikett, ikke en dose
+      const rule = ZOMETA_TABLE.rules.find((r) => r.id === ruleId[1]);
+      expect(text).toBe(rule.outputs.regimen);
+      dosesChecked += 1;
+    }
+    // Minst én node oppgir en dose — ellers sier testen ingenting
+    expect(dosesChecked).toBeGreaterThan(0);
+  });
+});
+
+describe('ZOMETA / regimet når helt ut i behandlingsplanen', () => {
+  it('postmenopausal med systembehandling får den rettede teksten', () => {
+    const result = evaluateDecisionTable(ZOMETA_TABLE, {
+      hasSystemicTherapy: true, menopausalStatus: 'post', hasOFS: false, age: 58,
+    });
+    expect(result.matched).toBe(true);
+    expect(result.result.eligible).toBe(true);
+    expect(result.result.regimen).toBe('Zoledronsyre 4 mg iv hver 3. måned i 2 år, eller hver 6. måned i 5 år');
+  });
+});

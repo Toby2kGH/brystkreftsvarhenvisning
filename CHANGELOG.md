@@ -22,6 +22,16 @@ grensesnittet per tabell. De skal aldri merkes med `GUIDELINE_VERSION.tables`,
 som beskriver DMN-settet — de to kan drive fra hverandre, og gjør det i dag:
 CDK4/6-tabellen i oppslaget er `19.11.25`, altså nyere enn `04.09.25` i DMN-settet.
 
+### Rettede avvik mellom de to settene
+
+| Dato | Hva | Rettet til | Signert |
+|------|-----|------------|---------|
+| 2026-12-12 | Zoledronsyre: beslutningstabellene anga `4mg iv q6m × 6 (3 år)` — hver 6. måned i **3** år. Det er ingen av de to doseringene i handlingsprogrammet. Feilen sto i reglene Z1–Z3 og i to noder i beslutningstreet, og nådde ut i generert journaltekst. | `4 mg iv hver 3. måned i 2 år, eller hver 6. måned i 5 år` — begge sidestilt, uten NBCGs «primært/sekundærvalg»-rangering. | (ikke signert) |
+
+Avvik som rettes denne veien skal **ikke** rettes tilbake uten faglig gjennomgang.
+Verdien er låst med test i `tests/all-rules.test.js`, som også krysskontrollerer
+beslutningstabellene mot den ordrette teksten i `guidelineTables.js`.
+
 ## Rutine ved ny NBCG-revisjon
 
 1. Sammenlign ny revisjon mot beslutningstabellene i `src/dmn/decisionTables.js` (`guidelineSource`/`sourceRef` per tabell/regel).

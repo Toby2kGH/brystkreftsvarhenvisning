@@ -428,3 +428,30 @@ describe('«Videre» forutsetter at noe kom før', () => {
     expect(first).toMatch(/^Det er indikasjon for CDK4\/6-hemmer/);
   });
 });
+
+describe('setningsbankens zometa-valg følger regelmotoren', () => {
+  it('begge intervallene finnes i regelmotorens regime', async () => {
+    const { ZOMETA_TABLE } = await import('../src/dmn/decisionTables.js');
+    const regimen = ZOMETA_TABLE.rules.find((r) => r.id === 'Z1').outputs.regimen;
+    expect(findOption('bis-3mnd').core).toContain('hver 3. måned i 2 år');
+    expect(findOption('bis-6mnd').core).toContain('hver 6. måned i 5 år');
+    for (const id of ['bis-3mnd', 'bis-6mnd']) {
+      const interval = findOption(id).core.match(/hver \d+\. måned i \d+ år/)[0];
+      expect(regimen).toContain(interval);
+    }
+  });
+
+  it('er ikke lenger merket som prosedyretekst', () => {
+    // Intervallene står nå i regelmotoren, så «ikke NBCG-sitat» understater kilden
+    for (const id of ['bis-3mnd', 'bis-6mnd']) {
+      expect(findOption(id).source).toBe('regelmotor');
+    }
+  });
+
+  it('rangerer ikke de to doseringene', () => {
+    for (const id of ['bis-3mnd', 'bis-6mnd']) {
+      const o = findOption(id);
+      expect(`${o.label} ${o.core}`.toLowerCase()).not.toMatch(/primær|sekundær|førstevalg/);
+    }
+  });
+});

@@ -343,8 +343,8 @@ const TREE = {
           icon: '🦴',
           tableRef: 'zometa',
           children: [
-            { id: 'zom-post', label: 'Postmenopausal', leaf: true, tableRef: 'zometa', ruleFilter: 'Z1', description: 'Zoledronsyre 4mg iv q6m × 6 (3 år)' },
-            { id: 'zom-pre-ofs', label: 'Pre/peri + OFS', leaf: true, tableRef: 'zometa', ruleFilter: 'Z2', description: 'Zoledronsyre 4mg iv q6m × 6 (3 år)' },
+            { id: 'zom-post', label: 'Postmenopausal', leaf: true, tableRef: 'zometa', ruleFilter: 'Z1', description: 'Zoledronsyre 4 mg iv hver 3. måned i 2 år, eller hver 6. måned i 5 år' },
+            { id: 'zom-pre-ofs', label: 'Pre/peri + OFS', leaf: true, tableRef: 'zometa', ruleFilter: 'Z2', description: 'Zoledronsyre 4 mg iv hver 3. måned i 2 år, eller hver 6. måned i 5 år' },
             { id: 'zom-55', label: 'Alder ≥55', leaf: true, tableRef: 'zometa', ruleFilter: 'Z3', description: 'Zoledronsyre indisert' },
             { id: 'zom-pre-no', label: 'Pre uten OFS, <55', leaf: true, tableRef: 'zometa', ruleFilter: 'Z4', description: 'Ikke indisert', resultColor: 'negative' },
           ],
